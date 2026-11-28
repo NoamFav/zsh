@@ -2,8 +2,9 @@
 
 # user-level installs only, nothing system-wide is writable here
 export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+export PATH=/home/nfavier/.local/funcheck/host:$PATH
 [[ -d "$HOME/.cargo/bin" ]] && export PATH="$HOME/.cargo/bin:$PATH"
-[[ -d "$HOME/go/bin" ]] && export PATH="$HOME/go/bin:$PATH"
+[[ -d "$HOME/.local/go/bin" ]] && export PATH="$HOME/.local/go/bin:$PATH"
 export DOCKER_CONFIG="$HOME/.dev/docker"
 
 # home is quota'd but goinfre (machine-local, wiped now and then) isn't —
