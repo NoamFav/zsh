@@ -34,5 +34,7 @@ alias_web() {
         unalias web 2>/dev/null
     fi
 }
-                               
-redate() { GIT_AUTHOR_DATE="$1" GIT_COMMITTER_DATE="$1" git commit --amend --no-edit; }
+
+redate () {
+        GIT_COMMITTER_DATE="$1" git commit --amend --no-edit --date="$1"
+}
