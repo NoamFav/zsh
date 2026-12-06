@@ -67,15 +67,14 @@ LS_EXT_ORDER = (
     "sql graphql vim ps1 tf"
 ).split()
 
-# fzf colours: bg -1 keeps Ghostty's transparency instead of painting a slab over it
+# fzf colours only. Layout, separator line and gutter stay fzf's defaults
 FZF_COLORS = {
-    "bg+": "selection", "bg": None, "gutter": None, "border": "border_highlight",
+    "bg+": "selection", "bg": None, "border": "border_highlight",
     "fg": "fg", "header": "orange", "hl": "blue1", "hl+": "blue1", "info": "dark3",
     "marker": "magenta2", "pointer": "magenta2", "prompt": "blue1",
-    "query": "fg", "scrollbar": "border_highlight", "separator": "orange",
-    "spinner": "magenta2", "preview-border": "fg_gutter",
+    "query": "fg", "scrollbar": "border_highlight", "spinner": "magenta2",
 }
-FZF_LAYOUT = "--layout=reverse --info=inline-right --highlight-line --ansi --border=rounded"
+FZF_LAYOUT = "--ansi"
 
 GROUP_COLORS = ["blue", "green", "yellow", "magenta", "blue1", "orange", "red", "teal", "purple", "cyan"]
 
