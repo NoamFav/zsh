@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+# ── palette-gen ──────────────────────────────────────────────────────────────
+# Turns the palette TOML into everything zsh needs, so the hex codes stop
+# living in five files and quietly drifting apart.
+#
+#   palette-gen                  regenerate from the last TOML used (or the default)
+#   palette-gen path/to/x.toml   regenerate from a different TOML (wallpaper pipeline)
+#
+# Writes into $ZSH_CONFIG_DIR/generated/ (gitignored):
+#   palette.zsh   TN[...] array, LS_COLORS, EZA_COLORS, FZF_DEFAULT_OPTS, fzf-tab group colours
+#   omp.json      external/oh-my-posh/default.json with its palette block filled in
+#   source        path of the TOML this was built from, so a bare re-run keeps it
+#
+# Open shells notice the new palette.zsh on their next prompt (core/palette.zsh).
+
+import json
+import os
+import sys
+import tomllib
+from pathlib import Path
+
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+ZSH_DIR = Path(os.environ.get("ZSH_CONFIG_DIR", CONFIG / "zsh"))
+OUT = ZSH_DIR / "generated"
+DEFAULT_TOML = CONFIG / "palette" / "tokyonight-night.toml"
+OMP_TEMPLATE = ZSH_DIR / "external" / "oh-my-posh" / "default.json"
+
+# sections whose keys collide (git.add vs diff.add) get prefixed
+PREFIXED = {"git", "diff"}
+
+# oh-my-posh palette name -> TOML key. "cyan" has always been blue1 (#2ac3de)
+# and "purple" has always been magenta (#bb9af7), kept as-is so nothing shifts
+OMP_MAP = {
+    "blue": "blue",
+    "cyan": "blue1",
+    "green": "green",
+    "purple": "magenta",
+    "red": "red",
+    "yellow": "yellow",
+    "comment": "comment",
+}
+
+# file types and extensions -> TOML key (same colours the old hardcoded string had)
+LS_TYPES = {
+    "di": "blue", "ln": "blue1", "ex": "green", "pi": "terminal_black",
+    "so": "terminal_black", "bd": "yellow", "cd": "yellow", "or": "magenta2",
+}
+LS_EXT = {
+    "blue":   "cpp ts fs groovy r v tex elm sql",
+    "blue0":  "c pl ps1",
+    "blue1":  "go fnl dart nix",
+    "green":  "sh bash zsh sv clj cljs vue twig vim",
+    "yellow": "js py hc nim coffee json",
+    "orange": "rs html swift ml zig svelte toml xml",
+    "red":    "java gleam yml yaml",
+    "red1":   "rb d scm erl",
+    "magenta": "lua ex kt sass styl graphql tf",
+    "purple": "hs php cs f90 jl",
+    "teal":   "ino",
+    "dark5":  "md asm",
+}
+# the order the old string listed extensions in, so the output stays identical
+LS_EXT_ORDER = (
+    "go rs c cpp sh bash zsh ts js java lua html py swift ino md hs ml ex fnl rb "
+    "php cs d f90 fs gleam groovy hc kt nim pl r scm sass styl sv v tex asm clj "
+    "cljs coffee dart elm erl jl nix zig vue svelte twig yml yaml json toml xml "
+    "sql graphql vim ps1 tf"
+).split()
+
+# fzf colours: bg -1 keeps Ghostty's transparency instead of painting a slab over it
+FZF_COLORS = {
+    "bg+": "selection", "bg": None, "gutter": None, "border": "border_highlight",
+    "fg": "fg", "header": "orange", "hl": "blue1", "hl+": "blue1", "info": "dark3",
+    "marker": "magenta2", "pointer": "magenta2", "prompt": "blue1",
+    "query": "fg", "scrollbar": "border_highlight", "separator": "orange",
+    "spinner": "magenta2", "preview-border": "fg_gutter",
+}
+FZF_LAYOUT = "--layout=reverse --info=inline-right --highlight-line --ansi --border=rounded"
+
+GROUP_COLORS = ["blue", "green", "yellow", "magenta", "blue1", "orange", "red", "teal", "purple", "cyan"]
+
+
+def die(msg):
+    print(f"palette-gen: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def load(path):
+    try:
+        with open(path, "rb") as f:
+            data = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        die(f"can't read {path}: {e}")
+    flat = {}
+    for section, values in data.items():
+        if not isinstance(values, dict):
+            continue
+        for key, val in values.items():
+            flat[f"{section}_{key}" if section in PREFIXED else key] = str(val).lower()
+    return flat
+
+
+def rgb(hexcode):
+    h = hexcode.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def sgr(tn, key):
+    try:
+        return "38;2;%d;%d;%d" % rgb(tn[key])
+    except KeyError:
+        die(f"palette has no '{key}'")
+
+
+def write(path, text):
+    # write-then-rename, so a shell sourcing it mid-write never sees half a file
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    source_file = OUT / "source"
+
+    if len(sys.argv) > 1:
+        toml = Path(sys.argv[1]).expanduser().resolve()
+    elif source_file.exists() and Path(source_file.read_text().strip()).exists():
+        toml = Path(source_file.read_text().strip())
+    else:
+        toml = DEFAULT_TOML
+
+    tn = load(toml)
+    ext_key = {ext: key for key, exts in LS_EXT.items() for ext in exts.split()}
+
+    types = ":".join(f"{t}={sgr(tn, k)}" for t, k in LS_TYPES.items())
+    exts = ":".join(f"*.{e}={sgr(tn, ext_key[e])}" for e in LS_EXT_ORDER)
+    fzf = " ".join(
+        f"--color={name}:{tn[key] if key else -1}" + (":regular" if name == "query" else "")
+        for name, key in FZF_COLORS.items()
+    )
+
+    lines = [
+        f"# generated by palette-gen from {toml}",
+        "# don't edit this, edit the TOML and run palette-gen",
+        "",
+        "typeset -gA TN=(",
+        *(f"  {k:<16} '{v}'" for k, v in sorted(tn.items())),
+        ")",
+        "",
+        f"export LS_COLORS='{types}:{exts}'",
+        f"export EZA_COLORS='{types}'",
+        f"export FZF_DEFAULT_OPTS='{FZF_LAYOUT} {fzf}'",
+        "",
+        "typeset -ga TN_GROUP_COLORS=(",
+        *(f"  $'\\e[{sgr(tn, k)}m'" for k in GROUP_COLORS),
+        ")",
+        "",
+    ]
+    write(OUT / "palette.zsh", "\n".join(lines))
+
+    if OMP_TEMPLATE.exists():
+        omp = json.loads(OMP_TEMPLATE.read_text())
+        omp["palette"] = {name: tn[key] for name, key in OMP_MAP.items()}
+        write(OUT / "omp.json", json.dumps(omp, indent=2) + "\n")
+
+    write(source_file, f"{toml}\n")
+
+
+if __name__ == "__main__":
+    main()

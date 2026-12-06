@@ -1,8 +1,6 @@
 # ── Completion styling ──────────────────────────────────────────────────────
+# colour-bearing styles (messages, warnings, list-colors) are in core/palette.zsh
 
-zstyle ':completion:*' menu select
+zstyle ':completion:*' menu no # fzf-tab draws the menu, zsh's own one just gets in its way
 zstyle ':completion:*' group-name ''
-zstyle ':completion:*:descriptions' format '%B%F{#7aa2f7}%d%f%b'
-zstyle ':completion:*:messages' format '%B%U%F{#e0af68}%d%f%u%b'
-zstyle ':completion:*:warnings' format '%B%U%F{#f7768e}No matches found%f%u%b'
-zstyle ':completion:*:default' list-colors '' # reads $LS_COLORS, set in exports/paths.zsh
+zstyle ':completion:*:descriptions' format '[%d]' # plain on purpose, fzf-tab drops escapes and uses this to group

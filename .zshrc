@@ -12,8 +12,10 @@ export ZSH_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
 # aliases that call those tools, oh-my-zsh before things that hook into it)
 ZSH_MODULES=(
   "core/environment"
+  "core/palette"
   "core/oh-my-zsh"
   "core/completion"
+  "core/fzf-tab"
   "exports/paths"
   "exports/libraries"
   "aliases/system"
