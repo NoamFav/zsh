@@ -12,7 +12,7 @@ plugins=(
     zsh-syntax-highlighting
 )
 
+source "$ZSH/oh-my-zsh.sh"
+
 [[ -f $HOMEBREW_PREFIX/share/forgit/forgit.plugin.zsh ]] && \
     source "$HOMEBREW_PREFIX/share/forgit/forgit.plugin.zsh"
-
-source "$ZSH/oh-my-zsh.sh"
