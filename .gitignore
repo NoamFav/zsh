@@ -3,3 +3,6 @@ local.zsh
 
 # completion cache, written next to .zshrc when ZDOTDIR points here
 .zcompdump*
+
+# palette-gen output
+generated/
