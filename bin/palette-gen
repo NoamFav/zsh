@@ -15,8 +15,13 @@
 
 import json
 import os
+import re
 import sys
-import tomllib
+
+try:
+    import tomllib
+except ImportError:  # python < 3.11, like the 3.10 some 42 machines have
+    tomllib = None
 from pathlib import Path
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
@@ -84,11 +89,33 @@ def die(msg):
     sys.exit(1)
 
 
+def parse_flat_toml(text):
+    # enough TOML for the palette file: [sections] and key = "value" lines,
+    # comments allowed after either (values are hex, so "#" inside quotes is data)
+    section_re = re.compile(r"\[([\w.-]+)\]\s*(?:#.*)?")
+    pair_re = re.compile(r'([\w-]+)\s*=\s*"([^"]*)"\s*(?:#.*)?')
+    data, section = {}, None
+    for n, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if m := section_re.fullmatch(line):
+            section = data.setdefault(m.group(1), {})
+        elif (m := pair_re.fullmatch(line)) and section is not None:
+            section[m.group(1)] = m.group(2)
+        else:
+            raise ValueError(f"line {n}: can't parse {line!r}")
+    return data
+
+
 def load(path):
     try:
-        with open(path, "rb") as f:
-            data = tomllib.load(f)
-    except (OSError, tomllib.TOMLDecodeError) as e:
+        if tomllib:
+            with open(path, "rb") as f:
+                data = tomllib.load(f)
+        else:
+            data = parse_flat_toml(Path(path).read_text())
+    except (OSError, ValueError) as e:  # TOMLDecodeError is a ValueError
         die(f"can't read {path}: {e}")
     flat = {}
     for section, values in data.items():

@@ -1,22 +1,35 @@
 #!/usr/bin/env zsh
-# fzf-tab preview for file commands: a tree for dirs, bat for text, chafa for
+# fzf-tab preview for file candidates: a tree for dirs, bat for text, chafa for
 # images, `file` for binaries. Anything that isn't a path gets nothing.
+# Falls back to plain tools when eza/bat/chafa aren't installed (the cluster).
 
 local target=$1
 local cols=${FZF_PREVIEW_COLUMNS:-80} rows=${FZF_PREVIEW_LINES:-40}
 
 if [[ -d $target ]]; then
-  eza --tree --level=2 --icons=always --color=always --group-directories-first -- "$target" \
-    | head -n 200
+  if (( $+commands[eza] )); then
+    eza --tree --level=2 --icons=always --color=always --group-directories-first -- "$target" \
+      | head -n 200
+  else
+    ls -1A --color=always --group-directories-first -- "$target" | head -n 200
+  fi
 elif [[ -f $target ]]; then
   case ${(L)target:e} in
     png|jpg|jpeg|gif|webp|bmp|tiff)
-      chafa --format=symbols --size="${cols}x${rows}" -- "$target" ;;
+      if (( $+commands[chafa] )); then
+        chafa --format=symbols --size="${cols}x${rows}" -- "$target"
+      else
+        file -b -- "$target"
+      fi ;;
     *)
       if [[ $(file -b --mime-encoding -- "$target") == binary ]]; then
         file -b -- "$target"
-      else
+      elif (( $+commands[bat] )); then
         bat --color=always --style=numbers --line-range=:300 -- "$target"
+      elif (( $+commands[batcat] )); then
+        batcat --color=always --style=numbers --line-range=:300 -- "$target"
+      else
+        head -n 300 -- "$target"
       fi ;;
   esac
 fi
