@@ -40,7 +40,6 @@ redate () {
 }
 
 # ── cc-status: one txt, two consumers. eza gets it spliced into theme.yml ──
-CC_ROOT=${CC_ROOT:-$HOME/Neoware/09-CommonCore}
 CC_STATUS=$CC_ROOT/.status
 CC_EZA_THEME=${EZA_CONFIG_DIR:-$HOME/.config/eza}/theme.yml
 
@@ -48,13 +47,20 @@ cc-status-sync() {
   [[ -r $CC_STATUS && -w $CC_EZA_THEME ]] || return 0
   local -A glyph=(done $'\uf058' wip $'\U000f051f' todo $'\uf10c' fail $'\uf057')
   local -A color=(done '#9ece6a' wip '#e0af68' todo '#565f89' fail '#f7768e')
-  local blk=$(mktemp) out=$(mktemp) p st   # NOT `path`: zsh ties it to $PATH and you'll brick the shell
+  local -A seen
+  local blk=$(mktemp) out=$(mktemp) p st name   # NOT `path`: zsh ties it to $PATH and you'll brick the shell
   {
     print '  # >>> cc-status (generated from .status, hands off)'
     while read -r p st _; do
       [[ -z $p || $p == \#* ]] && continue
       (( ${+glyph[$st]} )) || { print -u2 "cc-status: '$st' isn't a status, fix $p"; continue }
-      print "  \"${${p%/}:t}\": {icon: {glyph: \"${glyph[$st]}\", style: {foreground: \"${color[$st]}\"}}, filename: {foreground: \"${color[$st]}\", is_bold: true}}"
+      name=${${p%/}:t}
+      if (( ${+seen[$name]} )); then   # eza keys by bare name; a dup key nukes the whole theme
+        [[ ${seen[$name]} == $st ]] || print -u2 "cc-status: $name is both ${seen[$name]} and $st, eza keeps the first"
+        continue
+      fi
+      seen[$name]=$st
+      print "  \"$name\": {icon: {glyph: \"${glyph[$st]}\", style: {foreground: \"${color[$st]}\"}}, filename: {foreground: \"${color[$st]}\", is_bold: true}}"
     done < $CC_STATUS
     print '  # <<< cc-status'
   } > $blk

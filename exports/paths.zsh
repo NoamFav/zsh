@@ -31,3 +31,5 @@ export DXVK_LOG_LEVEL=none
 export WINEDLLOVERRIDES="d3d11,dxgi=n"
 export OMP_PATH="$ZSH_CONFIG_DIR/generated/omp.json" # built from external/oh-my-posh/default.json by palette-gen
 export EZA_CONFIG_DIR="$HOME/.config/eza"
+
+export CC_ROOT=${CC_ROOT:-$HOME/Neoware/42-CommonCore}
