@@ -1,5 +1,6 @@
 # ── Onefetch integration ────────────────────────────────────────────────────
 
+
 _onefetch_chpwd() {
     if [[ -d .git ]]; then
         onefetch
@@ -37,7 +38,7 @@ alias_web() {
 
 
 # ── cc-status: one txt, two consumers. eza gets it spliced into theme.yml ──
-export CC_ROOT=${CC_ROOT:-$HOME/Neoware/42-CommonCore}
+export CC_ROOT=${CC_ROOT:-$HOME/42-CommonCore}
 CC_STATUS=$CC_ROOT/.status
 CC_EZA_THEME=${EZA_CONFIG_DIR:-$HOME/.config/eza}/theme.yml
 

@@ -21,6 +21,7 @@ ZSH_MODULES=(
   "aliases/development"
   "aliases/git"
   "functions/gh"
+  "functions/learner"
   "functions/files"
   "functions/misc"
   "hooks/directory"
