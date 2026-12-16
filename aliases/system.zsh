@@ -11,6 +11,15 @@ alias fucking='sudo'
 alias dh='diskutil eject HDD'
 alias cdhist='zoxide query -l -s | bat'
 
+cdprune() {
+  local dir n=0
+  for dir in ${(f)"$(zoxide query -l -a)"}; do
+    [[ -d $dir ]] && continue
+    zoxide remove -- "$dir" && print -r -- "pruned: $dir" && ((++n))
+  done
+  print "$n dead dirs buried"
+}
+
 alias nv='nvim'
 alias zc="nv ~/.zshrc"
 alias zs="source ~/.zshrc"
