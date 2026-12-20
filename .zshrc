@@ -16,6 +16,7 @@ ZSH_MODULES=(
   "core/oh-my-zsh"
   "core/completion"
   "core/fzf-tab"
+  "core/hash"
   "exports/paths"
   "exports/libraries"
   "aliases/system"

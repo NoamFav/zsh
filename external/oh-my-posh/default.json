@@ -28,7 +28,10 @@
           "foreground": "p:blue",
           "options": {
             "folder_separator_icon": "/",
-            "style": "full"
+            "style": "full",
+            "mapped_locations": {
+              "~/Library/Mobile Documents/com~apple~CloudDocs": "󰅧 iCloud"
+            }
           },
           "style": "plain",
           "template": "\uf07b {{ .Path }} ",
