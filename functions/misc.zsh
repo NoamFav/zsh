@@ -72,3 +72,8 @@ cc-status-sync() {
 
 # every eza alias goes through this; it only regenerates when .status is newer than the theme
 eza() { [[ $CC_STATUS -nt $CC_EZA_THEME ]] && cc-status-sync; command eza "$@" }
+
+ollama() {
+    pgrep -u "$USER" -x ollama >/dev/null || { command ollama serve &> /tmp/ollama.log &! sleep 1 }
+    command ollama "$@"
+}

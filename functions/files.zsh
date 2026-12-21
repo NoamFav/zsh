@@ -42,7 +42,7 @@ repo() {
   cd "$target"
 }
 
-ptree() { tree -L "${1:-2}" -d -I ".git"; }
+ptree() { eza --icons always --tree -L 2 --only-dirs; }
 
 batcopy() {
   local -a sel files

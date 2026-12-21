@@ -18,5 +18,7 @@ export MANPATH="$HOME/.local/share/man:$MANPATH"
 export OMP_PATH="$ZSH_CONFIG_DIR/generated/omp.json" # built from external/oh-my-posh/default.json by palette-gen
 export EZA_CONFIG_DIR="$HOME/.config/eza"
 
+export PATH="/sgoinfre/goinfre/Perso/nfavier/ollama/bin:$PATH"
+export OLLAMA_MODELS="/sgoinfre/goinfre/Perso/nfavier/ollama/models"
 # LS_COLORS, EZA_COLORS and FZF_DEFAULT_OPTS come from core/palette.zsh
 
