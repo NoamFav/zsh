@@ -18,5 +18,6 @@ alias nru="npm run update"
 alias nrdp="npm run deploy"
 
 alias cmr='./run.sh'
+alias cad='source ~/.venvs/cad/bin/activate'
 
 alias ws='whisper-stream -m ~/.models/whisper/ggml-large-v3-turbo.bin --step 1000 --length 5000 -vth 0.7 -t 8'
